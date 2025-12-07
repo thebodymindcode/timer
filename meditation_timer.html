@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Протокол остановки ума</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg: #FDF8F3;
+            --dark: #2D2A26;
+            --coffee: #8B7355;
+            --light: #C4A484;
+            --terracotta: #A67C52;
+            --muted: #9A8B7A;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        /* Экраны */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+        
+        /* Кнопки выбора времени */
+        .time-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .time-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: var(--light);
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .time-btn.active {
+            background: var(--coffee);
+            color: #fff;
+        }
+        
+        /* Структура */
+        .structure {
+            background: #F5F0EB;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .structure-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .structure-row span:first-child {
+            color: var(--muted);
+        }
+        
+        .structure-row span:last-child {
+            font-weight: 500;
+        }
+        
+        .structure-total {
+            border-top: 1px solid var(--light);
+            padding-top: 10px;
+            margin-top: 5px;
+            color: var(--coffee);
+            font-weight: 600;
+        }
+        
+        /* Главная кнопка */
+        .btn-main {
+            padding: 16px 48px;
+            border: none;
+            border-radius: 30px;
+            background: var(--coffee);
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(139, 115, 85, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-main:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(139, 115, 85, 0.4);
+        }
+        
+        .btn-main:active {
+            transform: scale(0.98);
+        }
+        
+        /* Квадрат дыхания */
+        .breath-container {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .breath-box {
+            width: 120px;
+            height: 120px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--coffee), var(--terracotta));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(139, 115, 85, 0.3);
+            transition: transform 1s ease-in-out;
+        }
+        
+        .breath-timer {
+            color: #fff;
+            font-size: 48px;
+            font-weight: 300;
+        }
+        
+        .breath-label {
+            color: var(--coffee);
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+        }
+        
+        .breath-count {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        /* Прогресс бар */
+        .progress-bar {
+            width: 200px;
+            height: 6px;
+            background: var(--light);
+            border-radius: 3px;
+            margin: 0 auto 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--coffee);
+            border-radius: 3px;
+            transition: width 0.3s;
+            width: 0%;
+        }
+        
+        /* Кнопки управления */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .btn-control {
+            padding: 12px 24px;
+            border: 2px solid var(--coffee);
+            border-radius: 25px;
+            background: transparent;
+            color: var(--coffee);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-control:hover {
+            background: var(--coffee);
+            color: #fff;
+        }
+        
+        .btn-control.secondary {
+            border-color: var(--muted);
+            color: var(--muted);
+        }
+        
+        .btn-control.secondary:hover {
+            background: var(--muted);
+            color: #fff;
+        }
+        
+        /* Круговой таймер */
+        .circle-timer {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(139, 115, 85, 0.2);
+            position: relative;
+        }
+        
+        .circle-timer-inner {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .circle-time {
+            font-size: 42px;
+            font-weight: 300;
+            color: var(--dark);
+        }
+        
+        .circle-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+        
+        /* Инструкция */
+        .instruction {
+            color: var(--coffee);
+            font-size: 16px;
+            max-width: 280px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+        
+        /* Шаги интеграции */
+        .integration-steps {
+            max-width: 280px;
+            margin: 0 auto 30px;
+            text-align: left;
+        }
+        
+        .integration-step {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+        
+        .integration-step.active {
+            color: var(--coffee);
+            font-weight: 600;
+        }
+        
+        /* Завершение */
+        .complete-icon {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--coffee), var(--terracotta));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 40px rgba(139, 115, 85, 0.3);
+            font-size: 48px;
+        }
+        
+        .complete-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .complete-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        /* Футер */
+        .footer {
+            position: fixed;
+            bottom: 20px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+        
+        /* Пульсация */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ПРОТОКОЛ ОСТАНОВКИ УМА</h1>
+        <p class="subtitle" id="subtitle">16 минут • 3 компонента</p>
+        
+        <!-- Экран настройки -->
+        <div class="screen active" id="screen-setup">
+            <p style="color: var(--coffee); font-size: 14px; margin-bottom: 15px;">
+                Длительность фокуса:
+            </p>
+            <div class="time-buttons">
+                <button class="time-btn" data-time="5">5 мин</button>
+                <button class="time-btn active" data-time="10">10 мин</button>
+                <button class="time-btn" data-time="15">15 мин</button>
+            </div>
+            
+            <div class="structure">
+                <div class="structure-row">
+                    <span>🫁 Дыхание</span>
+                    <span>4 мин</span>
+                </div>
+                <div class="structure-row">
+                    <span>🎯 Фокус</span>
+                    <span id="focus-display">10 мин</span>
+                </div>
+                <div class="structure-row">
+                    <span>⚡ Интеграция</span>
+                    <span>2 мин</span>
+                </div>
+                <div class="structure-row structure-total">
+                    <span>Всего</span>
+                    <span id="total-display">16 мин</span>
+                </div>
+            </div>
+            
+            <button class="btn-main" id="btn-start">НАЧАТЬ</button>
+        </div>
+        
+        <!-- Экран дыхания -->
+        <div class="screen" id="screen-breathing">
+            <div class="breath-container">
+                <div class="breath-box" id="breath-box">
+                    <span class="breath-timer" id="breath-timer">4</span>
+                </div>
+            </div>
+            <p class="breath-label" id="breath-label">ВДОХ</p>
+            <p class="breath-count" id="breath-count">Цикл 1 из 8</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="breath-progress"></div>
+            </div>
+            <div class="controls">
+                <button class="btn-control" id="btn-pause-breath">ПАУЗА</button>
+                <button class="btn-control secondary" id="btn-reset-breath">СБРОС</button>
+            </div>
+        </div>
+        
+        <!-- Экран фокуса -->
+        <div class="screen" id="screen-focus">
+            <div class="circle-timer" id="focus-circle">
+                <div class="circle-timer-inner">
+                    <span class="circle-time" id="focus-time">10:00</span>
+                    <span class="circle-label">осталось</span>
+                </div>
+            </div>
+            <p class="instruction">
+                Направь внимание на ощущение дыхания в ноздрях.
+                Когда ум уходит — мягко возвращай.
+            </p>
+            <div class="controls">
+                <button class="btn-control" id="btn-pause-focus">ПАУЗА</button>
+                <button class="btn-control secondary" id="btn-reset-focus">СБРОС</button>
+            </div>
+        </div>
+        
+        <!-- Экран интеграции -->
+        <div class="screen" id="screen-integration">
+            <div class="circle-timer pulse" id="integration-circle">
+                <div class="circle-timer-inner" style="border: 3px solid var(--light);">
+                    <span class="circle-time" id="integration-time">2:00</span>
+                    <span class="circle-label" style="color: var(--terracotta);">интеграция</span>
+                </div>
+            </div>
+            <div class="integration-steps">
+                <p class="integration-step" data-time="90">↔ Расширь внимание на всё тело</p>
+                <p class="integration-step" data-time="60">🔍 Просканируй ощущения</p>
+                <p class="integration-step" data-time="30">🎯 Сформулируй намерение на день</p>
+                <p class="integration-step" data-time="0">👁 Медленно открой глаза</p>
+            </div>
+            <div class="controls">
+                <button class="btn-control" id="btn-pause-integration">ПАУЗА</button>
+            </div>
+        </div>
+        
+        <!-- Экран завершения -->
+        <div class="screen" id="screen-complete">
+            <div class="complete-icon">✓</div>
+            <h2 class="complete-title">Практика завершена</h2>
+            <p class="complete-subtitle" id="complete-subtitle">16 минут в копилку нейропластичности</p>
+            <button class="btn-main" id="btn-restart">НАЧАТЬ ЗАНОВО</button>
+        </div>
+    </div>
+    
+    <p class="footer">Архитектура сознания</p>
+
+    <script>
+        // Состояние
+        let focusDuration = 10;
+        let isRunning = false;
+        let currentPhase = 'setup';
+        let breathPhase = 'inhale';
+        let breathCount = 0;
+        let timer = 4;
+        let totalTime = 0;
+        let intervalId = null;
+        let audioContext = null;
+        
+        // Элементы
+        const screens = {
+            setup: document.getElementById('screen-setup'),
+            breathing: document.getElementById('screen-breathing'),
+            focus: document.getElementById('screen-focus'),
+            integration: document.getElementById('screen-integration'),
+            complete: document.getElementById('screen-complete')
+        };
+        
+        const subtitle = document.getElementById('subtitle');
+        const timeButtons = document.querySelectorAll('.time-btn');
+        const focusDisplay = document.getElementById('focus-display');
+        const totalDisplay = document.getElementById('total-display');
+        
+        // Инициализация аудио
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }
+        
+        // Звуки
+        function playTone(frequency = 440, duration = 0.15, type = 'sine') {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playTick() {
+            playTone(800, 0.05, 'sine');
+        }
+        
+        function playTransition() {
+            playTone(528, 0.3, 'sine');
+            setTimeout(() => playTone(639, 0.3, 'sine'), 150);
+        }
+        
+        function playComplete() {
+            playTone(396, 0.4, 'sine');
+            setTimeout(() => playTone(528, 0.4, 'sine'), 200);
+            setTimeout(() => playTone(639, 0.5, 'sine'), 400);
+        }
+        
+        // Переключение экранов
+        function showScreen(name) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[name].classList.add('active');
+            currentPhase = name;
+            updateSubtitle();
+        }
+        
+        function updateSubtitle() {
+            const total = 4 + focusDuration + 2;
+            const texts = {
+                setup: `${total} минут • 3 компонента`,
+                breathing: 'Компонент 1: Тактическое дыхание',
+                focus: 'Компонент 2: Точка фокуса',
+                integration: 'Компонент 3: Интеграция',
+                complete: 'Практика завершена'
+            };
+            subtitle.textContent = texts[currentPhase];
+        }
+        
+        // Форматирование времени
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // Обновление размера квадрата дыхания
+        function updateBreathBox() {
+            const box = document.getElementById('breath-box');
+            let scale = 1;
+            
+            if (breathPhase === 'inhale') scale = 1 + (4 - timer) * 0.15;
+            else if (breathPhase === 'hold1') scale = 1.6;
+            else if (breathPhase === 'exhale') scale = 1.6 - (4 - timer) * 0.15;
+            else scale = 1;
+            
+            box.style.transform = `scale(${scale})`;
+        }
+        
+        // Обновление кругового таймера
+        function updateCircleTimer(elementId, current, total) {
+            const circle = document.getElementById(elementId);
+            const progress = (1 - current / total) * 360;
+            circle.style.background = `conic-gradient(var(--coffee) ${progress}deg, var(--light) 0deg)`;
+        }
+        
+        // Логика дыхания
+        function breathingTick() {
+            timer--;
+            
+            if (timer < 0) {
+                const phases = ['inhale', 'hold1', 'exhale', 'hold2'];
+                const currentIndex = phases.indexOf(breathPhase);
+                const nextIndex = (currentIndex + 1) % 4;
+                
+                if (nextIndex === 0) {
+                    breathCount++;
+                    if (breathCount >= 8) {
+                        // Переход к фокусу
+                        playComplete();
+                        clearInterval(intervalId);
+                        totalTime = focusDuration * 60;
+                        showScreen('focus');
+                        document.getElementById('focus-time').textContent = formatTime(totalTime);
+                        updateCircleTimer('focus-circle', totalTime, focusDuration * 60);
+                        startFocus();
+                        return;
+                    }
+                }
+                
+                breathPhase = phases[nextIndex];
+                timer = 4;
+                playTick();
+            }
+            
+            // Обновление UI
+            document.getElementById('breath-timer').textContent = timer;
+            document.getElementById('breath-label').textContent = {
+                inhale: 'ВДОХ',
+                hold1: 'ЗАДЕРЖКА',
+                exhale: 'ВЫДОХ',
+                hold2: 'ЗАДЕРЖКА'
+            }[breathPhase];
+            document.getElementById('breath-count').textContent = `Цикл ${breathCount + 1} из 8`;
+            
+            const phases = ['inhale', 'hold1', 'exhale', 'hold2'];
+            const progress = ((breathCount * 4 + phases.indexOf(breathPhase)) / 32) * 100;
+            document.getElementById('breath-progress').style.width = `${progress}%`;
+            
+            updateBreathBox();
+        }
+        
+        // Логика фокуса
+        function focusTick() {
+            totalTime--;
+            
+            if (totalTime <= 0) {
+                // Переход к интеграции
+                playComplete();
+                clearInterval(intervalId);
+                totalTime = 120;
+                showScreen('integration');
+                document.getElementById('integration-time').textContent = formatTime(totalTime);
+                updateIntegrationSteps();
+                startIntegration();
+                return;
+            }
+            
+            if (totalTime % 60 === 0) {
+                playTransition();
+            }
+            
+            document.getElementById('focus-time').textContent = formatTime(totalTime);
+            updateCircleTimer('focus-circle', totalTime, focusDuration * 60);
+        }
+        
+        // Логика интеграции
+        function integrationTick() {
+            totalTime--;
+            
+            if (totalTime <= 0) {
+                // Завершение
+                playComplete();
+                clearInterval(intervalId);
+                isRunning = false;
+                showScreen('complete');
+                document.getElementById('complete-subtitle').textContent = 
+                    `${4 + focusDuration + 2} минут в копилку нейропластичности`;
+                return;
+            }
+            
+            document.getElementById('integration-time').textContent = formatTime(totalTime);
+            updateIntegrationSteps();
+        }
+        
+        function updateIntegrationSteps() {
+            const steps = document.querySelectorAll('.integration-step');
+            steps.forEach(step => {
+                const stepTime = parseInt(step.dataset.time);
+                if (totalTime <= stepTime) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+        }
+        
+        // Старт фаз
+        function startBreathing() {
+            intervalId = setInterval(breathingTick, 1000);
+        }
+        
+        function startFocus() {
+            intervalId = setInterval(focusTick, 1000);
+        }
+        
+        function startIntegration() {
+            intervalId = setInterval(integrationTick, 1000);
+        }
+        
+        // Старт практики
+        function startPractice() {
+            initAudio();
+            breathPhase = 'inhale';
+            breathCount = 0;
+            timer = 4;
+            isRunning = true;
+            
+            showScreen('breathing');
+            document.getElementById('breath-timer').textContent = timer;
+            updateBreathBox();
+            playTick();
+            startBreathing();
+        }
+        
+        // Пауза
+        function togglePause(btn) {
+            if (isRunning) {
+                clearInterval(intervalId);
+                isRunning = false;
+                btn.textContent = 'ПРОДОЛЖИТЬ';
+            } else {
+                isRunning = true;
+                btn.textContent = 'ПАУЗА';
+                
+                if (currentPhase === 'breathing') startBreathing();
+                else if (currentPhase === 'focus') startFocus();
+                else if (currentPhase === 'integration') startIntegration();
+            }
+        }
+        
+        // Сброс
+        function reset() {
+            clearInterval(intervalId);
+            isRunning = false;
+            breathPhase = 'inhale';
+            breathCount = 0;
+            timer = 4;
+            totalTime = 0;
+            showScreen('setup');
+        }
+        
+        // Обработчики событий
+        timeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                timeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                focusDuration = parseInt(btn.dataset.time);
+                focusDisplay.textContent = `${focusDuration} мин`;
+                totalDisplay.textContent = `${4 + focusDuration + 2} мин`;
+                updateSubtitle();
+            });
+        });
+        
+        document.getElementById('btn-start').addEventListener('click', startPractice);
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            reset();
+        });
+        
+        document.getElementById('btn-pause-breath').addEventListener('click', function() {
+            togglePause(this);
+        });
+        document.getElementById('btn-reset-breath').addEventListener('click', reset);
+        
+        document.getElementById('btn-pause-focus').addEventListener('click', function() {
+            togglePause(this);
+        });
+        document.getElementById('btn-reset-focus').addEventListener('click', reset);
+        
+        document.getElementById('btn-pause-integration').addEventListener('click', function() {
+            togglePause(this);
+        });
+    </script>
+</body>
+</html>
